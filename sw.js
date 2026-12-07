@@ -1,5 +1,5 @@
 // アプリを更新したら、この番号を上げてアップロードし直してください（例: v1 → v2）
-const CACHE = '1day-todo-v1';
+const CACHE = '1day-todo-v2';
 const ASSETS = [
   './',
   './index.html',

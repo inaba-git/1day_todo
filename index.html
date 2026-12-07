@@ -186,6 +186,23 @@ function renderHeader() {
     carryBtn.textContent = `昨日の未完了（${state.carry.length}件）を引き継ぐ`;
     carryEl.hidden = false;
   } else carryEl.hidden = true;
+  updateBadge(total - done);
+}
+
+/* ---------- app icon badge ---------- */
+let lastBadge = -1;
+function updateBadge(n) {
+  if (!('setAppBadge' in navigator) || n === lastBadge) return;
+  lastBadge = n;
+  (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => { lastBadge = -1; });
+}
+function askBadgePermission() {
+  // iPhoneはバッジに通知許可が必要。ホーム画面から開いたときだけ、初回1回だけ聞く
+  if (!('setAppBadge' in navigator) || !('Notification' in window)) return;
+  if (Notification.permission !== 'default') return;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (!standalone) return;
+  Notification.requestPermission().then(() => { lastBadge = -1; renderHeader(); }).catch(() => {});
 }
 function makeNode(t) {
   const li = document.createElement('li');
@@ -293,6 +310,7 @@ function submit() {
     .map(s => s.replace(/^\s*(?:[-*・•□☐▢]|\d+[.)．])\s*/, '').trim())
     .filter(Boolean);
   if (!lines.length) return;
+  askBadgePermission();
   if (rollover()) render(false);
   lines.forEach(text => state.tasks.push({ id: uid(), text, done: false, doneAt: 0 }));
   save();
